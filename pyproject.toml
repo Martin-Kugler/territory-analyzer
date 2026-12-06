@@ -1,7 +1,23 @@
 [project]
-name = "image-analysis"
+name = "territory-analyzer"
 version = "0.1.0"
-description = "Add your description here"
+description = "Analizador de territorio con imágenes satelitales (Sentinel-2): reconoce el terreno, detecta cambios entre fechas y anomalías. Fundamentos de Análisis de Imágenes (UPM)."
 readme = "README.md"
-requires-python = ">=3.14"
-dependencies = []
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "opencv-python",
+    "matplotlib",
+    "scikit-image",
+    "rasterio",
+]
+
+[dependency-groups]
+dev = ["ipykernel"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/territory"]

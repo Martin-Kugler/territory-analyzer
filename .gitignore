@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Datos pesados (se descargan con el script del Rol 1)
+data/raw/
+data/processed/
+
+# Resultados generados (se conserva la carpeta, no su contenido)
+outputs/*
+!outputs/.gitkeep
+
+# Sistema / editor
+.DS_Store
+.vscode/
+.idea/
