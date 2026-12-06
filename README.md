@@ -35,7 +35,7 @@ src/territory/             # paquete de Python con todo el código
 notebooks/                 # un notebook por rol para experimentar
 data/sample/               # imágenes pequeñas de prueba (se versionan)
 data/reference/            # etiquetas de referencia para evaluar
-docs/                      # diseño, memoria y guía de integración continua
+docs/                      # diseño y memoria
 outputs/                   # resultados generados (no se versionan)
 ```
 
@@ -57,28 +57,26 @@ Definido en `src/territory/common.py`; cualquier cambio debe consensuarse previa
 - **Imagen**: array de NumPy `(alto, ancho, 5)` con valores entre 0 y 1. Bandas: azul, verde, rojo, infrarrojo cercano (NIR) y SWIR.
 - **Mapa semántico**: array de NumPy `(alto, ancho)` de enteros, donde cada valor es una clave del diccionario `CLASES`.
 
-## Flujo de trabajo con ramas
+## Flujo de trabajo
 
-La rama `main` contiene siempre una versión funcional y **no se modifica directamente**. Todo cambio se realiza en una rama propia y se incorpora mediante *pull request* (PR).
+La rama `main` contiene siempre una versión funcional y no se modifica directamente. Cada cambio se realiza en una rama propia y se incorpora mediante *pull request* (PR).
 
 ```bash
-git switch main && git pull                   # 1. actualizar main
-git switch -c rol2/indices-espectrales        # 2. crear una rama (rolN/descripcion-corta)
-# ... trabajar y probar con `uv run main.py` ...
-git add . && git commit -m "Añade NDVI y NDWI"   # 3. guardar cambios (commits pequeños)
-git push -u origin rol2/indices-espectrales   # 4. subir la rama
+git switch main && git pull                 # 1. actualizar main
+git switch -c rol2/indices-espectrales      # 2. crear una rama (rolN/descripcion-corta)
+# ... trabajar y comprobar que `uv run main.py` funciona ...
+git add . && git commit -m "Añade NDVI"     # 3. guardar los cambios
+git push -u origin rol2/indices-espectrales # 4. subir la rama
 ```
 
-5. En GitHub, abrir un **pull request** hacia `main` (aparece un botón *Compare & pull request*).
-6. Esperar a que la **comprobación automática** (CI) finalice correctamente.
-7. Solicitar la revisión de otra persona del equipo. Tras su aprobación, se fusiona con *Merge*.
-8. Eliminar la rama y repetir desde el paso 1.
+5. En GitHub, abrir un *pull request* hacia `main` (botón *Compare & pull request*).
+6. Revisar en la pestaña *Files changed* que solo aparecen los cambios previstos.
+7. Fusionar con *Merge* y eliminar la rama.
 
-Más detalle sobre la integración continua en [`docs/ci.md`](docs/ci.md).
+Antes de fusionar se comprueba que `uv run main.py` se ejecuta sin errores. Los cambios en `common.py` se consultan previamente con el resto del equipo.
 
 ## Convenciones
 
-- Cada tarea se registra como un *Issue* breve, con responsable y fecha.
+- Cada persona trabaja en su carpeta y su notebook.
 - Los notebooks sirven para explorar; el código que funciona se traslada a `src/` como función.
-- Cada PR debe incluir una figura o resultado que lo demuestre.
 - Los datos pesados (`data/raw/`, `data/processed/`) no se suben al repositorio.
