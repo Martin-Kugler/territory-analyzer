@@ -1,61 +1,84 @@
 # Territory Analyzer
 
-Analizador de territorio con imágenes satelitales (Sentinel-2). Dadas imágenes de una zona en varias fechas, el sistema:
+Analizador de territorio mediante imágenes satelitales Sentinel-2. A partir de imágenes de una misma zona en distintas fechas, el sistema:
 
-1. **Reconoce** qué hay en el terreno (agua, vegetación, cultivo, suelo desnudo, edificado) usando color, índices espectrales, forma y textura.
-2. **Compara** dos fechas y explica el cambio como transición de clase (p. ej. cultivo → edificado).
-3. *(Extensión)* **Serie temporal**: tasas de cambio, ciclos estacionales vs. cambios permanentes y anomalías.
+1. **Reconoce** el tipo de terreno (agua, vegetación, cultivo, suelo desnudo, edificado) a partir de color, índices espectrales, forma y textura.
+2. **Compara** dos fechas y describe el cambio como una transición de clase (por ejemplo, cultivo → edificado), con su superficie en hectáreas.
+3. *(Extensión)* **Analiza series temporales**: tasas de cambio, distinción entre ciclos estacionales y cambios permanentes, y detección de anomalías.
 
-Técnicas clásicas de análisis de imágenes (OpenCV, NumPy, scikit-image). Proyecto de *Fundamentos de Análisis de Imágenes* (UPM). Zona principal: Alcalá de Henares.
+Se emplean técnicas clásicas de análisis de imágenes (OpenCV, NumPy, scikit-image), sin aprendizaje automático. El proyecto se desarrolla en la asignatura *Fundamentos de Análisis de Imágenes* (UPM). La zona de estudio principal es Alcalá de Henares.
 
-## Empezar
+## Puesta en marcha
 
-Necesitas [uv](https://docs.astral.sh/uv/).
+Se requiere [uv](https://docs.astral.sh/uv/) y Git.
 
 ```bash
 git clone https://github.com/Martin-Kugler/image-analysis
 cd image-analysis
-uv sync            # instala todo
-uv run main.py     # ejecuta el pipeline (de momento con datos falsos)
-uv add <librería>  # añadir una dependencia (y haced commit de pyproject.toml y uv.lock)
+uv sync            # instala las dependencias
+uv run main.py     # ejecuta el pipeline completo
+uv add <paquete>   # añade una dependencia (se debe incluir pyproject.toml y uv.lock en el commit)
 ```
 
-Para los notebooks: abre `notebooks/` en VS Code o ejecuta `uv run jupyter lab` tras `uv add --dev jupyterlab`.
+Actualmente el pipeline se ejecuta con datos sintéticos; cada rol sustituye progresivamente su parte por la implementación real. Los notebooks de `notebooks/` se abren desde VS Code o con `uv run jupyter lab` (previa instalación con `uv add --dev jupyterlab`).
 
-## Cómo está organizado
+## Estructura del repositorio
 
 ```
-main.py                  # une todo: datos -> reconocimiento -> cambios -> evaluación
-src/territory/
-├── common.py            # clases y formato de datos (Rol 4; avisar antes de tocar)
-├── data/                # ROL 1: descarga, carga, nubes, registro
-├── recognition/         # ROL 2: índices, segmentación, clasificación
-├── change/              # ROL 3: comparación, transiciones, serie temporal
-└── evaluation/          # ROL 4: métricas y figuras
-notebooks/               # un notebook por rol para experimentar
-data/muestra/            # imágenes pequeñas de prueba (se suben al repo)
-data/referencia/         # etiquetas para evaluar
-docs/                    # diseño y memoria
-outputs/                 # resultados generados (no se suben)
+main.py                    # punto de entrada: datos → reconocimiento → cambios → evaluación
+src/territory/             # paquete de Python con todo el código
+├── common.py              # clases y formato de datos compartidos
+├── data/                  # Rol 1: descarga, carga, nubes, registro
+├── recognition/           # Rol 2: índices, segmentación, clasificación
+├── change/                # Rol 3: comparación, transiciones, serie temporal
+└── evaluation/            # Rol 4: métricas y figuras
+notebooks/                 # un notebook por rol para experimentar
+data/sample/               # imágenes pequeñas de prueba (se versionan)
+data/reference/            # etiquetas de referencia para evaluar
+docs/                      # diseño, memoria y guía de integración continua
+outputs/                   # resultados generados (no se versionan)
 ```
 
 ## Roles
 
-| Rol | Carpeta | Qué hace |
+| Rol | Carpeta | Responsabilidad |
 |---|---|---|
-| 1. Datos | `src/territory/data/` | Sentinel-2, recortes, nubes, alineación |
-| 2. Reconocimiento | `src/territory/recognition/` | Índices, forma, textura, clasificación |
-| 3. Cambios | `src/territory/change/` | Comparar mapas, transiciones, hectáreas, serie temporal |
-| 4. Evaluación | `src/territory/evaluation/` + `main.py` | Métricas, referencia, integración, memoria |
+| 1. Datos | `src/territory/data/` | Sentinel-2, recortes, máscara de nubes, alineación entre fechas |
+| 2. Reconocimiento | `src/territory/recognition/` | Índices espectrales, forma, textura, clasificación |
+| 3. Cambios | `src/territory/change/` | Comparación de mapas, transiciones, hectáreas, serie temporal |
+| 4. Evaluación | `src/territory/evaluation/` y `main.py` | Métricas, referencia, integración y memoria |
 
-## Reglas de trabajo
+Cada persona modifica únicamente su carpeta y su notebook, lo que reduce los conflictos.
 
-- Cada uno edita **solo su carpeta** y su notebook. Así casi no hay conflictos.
-- Acuerdo entre roles (`common.py`): una **imagen** es un array `(alto, ancho, 5)` con valores 0-1 y un **mapa** es un array `(alto, ancho)` de enteros, cada uno una clave de `CLASES`.
-- Los notebooks son para explorar. Lo que funciona se pasa a `src/` como función.
-- Antes de empezar: `git pull`. Al acabar: `git add . && git commit -m "..." && git push`.
-- Una tarea = un Issue pequeño con nombre y fecha.
+## Acuerdo de datos entre roles
 
-## Estado
+Definido en `src/territory/common.py`; cualquier cambio debe consensuarse previamente.
 
-Esqueleto funcional con datos sintéticos: `uv run main.py` corre de principio a fin. Cada rol va sustituyendo su parte por la real.
+- **Imagen**: array de NumPy `(alto, ancho, 5)` con valores entre 0 y 1. Bandas: azul, verde, rojo, infrarrojo cercano (NIR) y SWIR.
+- **Mapa semántico**: array de NumPy `(alto, ancho)` de enteros, donde cada valor es una clave del diccionario `CLASES`.
+
+## Flujo de trabajo con ramas
+
+La rama `main` contiene siempre una versión funcional y **no se modifica directamente**. Todo cambio se realiza en una rama propia y se incorpora mediante *pull request* (PR).
+
+```bash
+git switch main && git pull                   # 1. actualizar main
+git switch -c rol2/indices-espectrales        # 2. crear una rama (rolN/descripcion-corta)
+# ... trabajar y probar con `uv run main.py` ...
+git add . && git commit -m "Añade NDVI y NDWI"   # 3. guardar cambios (commits pequeños)
+git push -u origin rol2/indices-espectrales   # 4. subir la rama
+```
+
+5. En GitHub, abrir un **pull request** hacia `main` (aparece un botón *Compare & pull request*).
+6. Esperar a que la **comprobación automática** (CI) finalice correctamente.
+7. Solicitar la revisión de otra persona del equipo. Tras su aprobación, se fusiona con *Merge*.
+8. Eliminar la rama y repetir desde el paso 1.
+
+Más detalle sobre la integración continua en [`docs/ci.md`](docs/ci.md).
+
+## Convenciones
+
+- Cada tarea se registra como un *Issue* breve, con responsable y fecha.
+- Los notebooks sirven para explorar; el código que funciona se traslada a `src/` como función.
+- Cada PR debe incluir una figura o resultado que lo demuestre.
+- Los datos pesados (`data/raw/`, `data/processed/`) no se suben al repositorio.
