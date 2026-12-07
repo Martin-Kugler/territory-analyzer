@@ -14,7 +14,7 @@ Se requiere [uv](https://docs.astral.sh/uv/) y Git.
 
 ```bash
 git clone https://github.com/Martin-Kugler/image-analysis
-cd image-analysis
+cd territory-analysis
 uv sync            # instala las dependencias
 uv run main.py     # ejecuta el pipeline completo
 uv add <paquete>   # añade una dependencia (se debe incluir pyproject.toml y uv.lock en el commit)
